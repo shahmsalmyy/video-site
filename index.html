@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="منصة فيديوهات احترافية - سرعة فائقة وتحميل متعدد الجودة">
+    <title>منصة الفيديوهات الرسمية</title>
+    <style>
+        /* ========== التصميم الموحد ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1e1e2a 0%, #2a2a35 100%);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        #site-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ff6a00, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Auth Buttons */
+        .btn-login {
+            background: linear-gradient(135deg, #ff6a00, #ffb347);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.05);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid #ff6a00;
+            color: #ff6a00;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1rem;
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .video-card {
+            background: #1e1e1e;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .thumbnail {
+            position: relative;
+            background: #000;
+            cursor: pointer;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .play-overlay i {
+            color: #ff6a00;
+            font-size: 30px;
+        }
+
+        .video-info {
+            padding: 1rem;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #fff;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-watch, .btn-download {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn-watch {
+            background: linear-gradient(135deg, #ff6a00, #ffb347);
+            color: white;
+        }
+
+        .btn-download {
+            background: rgba(255,255,255,0.1);
+            color: #ffb347;
+            border: 1px solid #ffb347;
+        }
+
+        .btn-download:hover {
+            background: rgba(255,106,0,0.2);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: #1e1e1e;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+        }
+
+        #videoPlayer {
+            width: 100%;
+            background: black;
+        }
+
+        .quality-controls {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem;
+            justify-content: center;
+        }
+
+        .quality-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quality-btn.active {
+            background: linear-gradient(135deg, #ff6a00, #ffb347);
+        }
+
+        /* Admin Panel */
+        .admin-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #ff6a00;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 200;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: #1e1e1e;
+            z-index: 1000;
+            transition: 0.3s;
+            overflow-y: auto;
+            padding: 1rem;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .admin-panel.open {
+            right: 0;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .close-admin {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ffb347;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #ff6a00, #ffb347);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .video-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #2a2a2a;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-item .title {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        .video-item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0 0.3rem;
+        }
+
+        .btn-edit { color: #ffb347; }
+        .btn-delete { color: #ff4444; }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .footer-content p {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #ffb347;
+        }
+
+        @media (max-width: 480px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .video-title {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo-area">
+                <img id="site-logo" class="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23ff6a00' width='100' height='100' rx='20'/%3E%3Cpolygon fill='white' points='40,30 40,70 70,50'/%3E%3C/svg%3E" alt="شعار الموقع">
+                <h1 id="site-title">منصة الفيديوهات</h1>
+            </div>
+            <div class="auth-status">
+                <button id="loginBtn" class="btn-login"><i class="fas fa-user-lock"></i> دخول</button>
+                <div id="userInfo" class="user-info hidden">
+                    <i class="fas fa-check-circle"></i> <span id="userEmail"></span>
+                    <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="video-grid" id="videoGrid">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p id="footer-text">جميع الحقوق محفوظة © 2025</p>
+            <div class="social-links" id="socialLinks"></div>
+        </div>
+    </footer>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <video id="videoPlayer" controls controlslist="nodownload" preload="metadata">
+                <source id="videoSource" src="" type="video/mp4">
+                متصفحك لا يدعم تشغيل الفيديو.
+            </video>
+            <div class="quality-controls">
+                <button class="quality-btn active" data-quality="hq"><i class="fas fa-hd"></i> جودة عالية</button>
+                <button class="quality-btn" data-quality="compressed"><i class="fas fa-compress"></i> مضغوط</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Button & Panel -->
+    <button class="admin-toggle" id="adminToggleBtn"><i class="fas fa-cog"></i></button>
+    
+    <div id="adminPanel" class="admin-panel">
+        <div class="admin-header">
+            <h3><i class="fas fa-cog"></i> لوحة التحكم</h3>
+            <button class="close-admin" id="closeAdminBtn">&times;</button>
+        </div>
+        
+        <div class="form-card">
+            <h4 id="formTitle">➕ إضافة فيديو جديد</h4>
+            <form id="videoForm">
+                <input type="hidden" id="videoId">
+                <div class="form-group">
+                    <label>عنوان الفيديو</label>
+                    <input type="text" id="videoTitle" required placeholder="مثال: شرح المنتج الجديد">
+                </div>
+                <div class="form-group">
+                    <label>رابط الصورة المصغرة</label>
+                    <input type="url" id="videoThumbnail" required placeholder="https://example.com/thumb.jpg">
+                </div>
+                <div class="form-group">
+                    <label>رابط الفيديو - جودة عالية (HQ)</label>
+                    <input type="url" id="videoHq" required placeholder="https://example.com/video-hq.mp4">
+                </div>
+                <div class="form-group">
+                    <label>رابط الفيديو - مضغوط</label>
+                    <input type="url" id="videoCompressed" required placeholder="https://example.com/video-compressed.mp4">
+                </div>
+                <button type="submit" class="btn-save">💾 حفظ الفيديو</button>
+            </form>
+        </div>
+        
+        <div class="form-card">
+            <h4>📹 قائمة الفيديوهات</h4>
+            <div id="videoListContainer"></div>
+            <button class="btn-save" style="margin-top: 1rem;" onclick="exportData()">
+                <i class="fas fa-download"></i> تصدير البيانات (JSON)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============ البيانات الأساسية ============
+        let appData = {
+            siteConfig: {
+                logo: "",
+                title: "منصة الفيديوهات",
+                footer: "جميع الحقوق محفوظة © 2025",
+                socialLinks: []
+            },
+            videos: [],
+            authorizedUsers: ["admin@example.com", "user@example.com"]
+        };
+        
+        let currentUser = null;
+        let currentVideo = null;
+        let currentQuality = 'hq';
+
+        // ============ حفظ وتحميل البيانات من localStorage ============
+        function saveDataToLocal() {
+            localStorage.setItem('videoAppData', JSON.stringify(appData));
+        }
+
+        function loadDataFromLocal() {
+            const saved = localStorage.getItem('videoAppData');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData = { ...appData, ...parsed };
+                } catch(e) {}
+            }
+            applySiteConfig();
+            renderVideoGrid();
+        }
+
+        // ============ إعدادات الموقع ============
+        function applySiteConfig() {
+            if (appData.siteConfig.logo) {
+                document.getElementById('site-logo').src = appData.siteConfig.logo;
+            }
+            if (appData.siteConfig.title) {
+                document.getElementById('site-title').innerText = appData.siteConfig.title;
+            }
+            if (appData.siteConfig.footer) {
+                document.getElementById('footer-text').innerText = appData.siteConfig.footer;
+            }
+            
+            const socialContainer = document.getElementById('socialLinks');
+            if (socialContainer && appData.siteConfig.socialLinks) {
+                socialContainer.innerHTML = appData.siteConfig.socialLinks.map(link => 
+                    `<a href="${link.url}" target="_blank" style="color:#ffb347; margin:0 8px;">${link.icon ? `<i class="${link.icon}"></i>` : link.name}</a>`
+                ).join('');
+            }
+        }
+
+        // ============ عرض الفيديوهات ============
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            
+            if (!appData.videos || appData.videos.length === 0) {
+                grid.innerHTML = '<div class="loading">📭 لا توجد فيديوهات متاحة حالياً</div>';
+                return;
+            }
+            
+            grid.innerHTML = appData.videos.map(video => `
+                <div class="video-card" data-id="${video.id}">
+                    <div class="thumbnail" onclick="openVideo('${video.id}')">
+                        <img loading="lazy" src="${video.thumbnail}" alt="${escapeHtml(video.title)}" onerror="this.src='https://via.placeholder.com/400x225?text=No+Image'">
+                        <div class="play-overlay">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${escapeHtml(video.title)}</div>
+                        <div class="video-actions">
+                            <button class="btn-watch" onclick="openVideo('${video.id}')">
+                                <i class="fas fa-eye"></i> شاهد
+                            </button>
+                            <button class="btn-download" onclick="downloadVideo('${video.id}')">
+                                <i class="fas fa-download"></i> تحميل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============ تشغيل الفيديو ============
+        function openVideo(videoId) {
+            if (!checkAuth()) return;
+            
+            const video = appData.videos.find(v => v.id === videoId);
+            if (!video) return;
+            
+            currentVideo = video;
+            const modal = document.getElementById('videoModal');
+            const videoPlayer = document.getElementById('videoPlayer');
+            const source = document.getElementById('videoSource');
+            
+            currentQuality = 'hq';
+            source.src = video.hqUrl;
+            videoPlayer.load();
+            
+            document.querySelectorAll('.quality-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.quality === 'hq') btn.classList.add('active');
+            });
+            
+            modal.classList.remove('hidden');
+            videoPlayer.play().catch(e => console.log('Auto-play prevented'));
+        }
+
+        function changeQuality(quality) {
+            if (!currentVideo) return;
+            currentQuality = quality;
+            const videoPlayer = document.getElementById('videoPlayer');
+            const source = document.getElementById('videoSource');
+            const currentTime = videoPlayer.currentTime;
+            
+            source.src = quality === 'hq' ? currentVideo.hqUrl : currentVideo.compressedUrl;
+            videoPlayer.load();
+            videoPlayer.currentTime = currentTime;
+            videoPlayer.play();
+            
+            document.querySelectorAll('.quality-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.quality === quality);
+            });
+        }
+
+        // ============ التحميل ============
+        function downloadVideo(videoId) {
+            if (!checkAuth()) return;
+            
+            const video = appData.videos.find(v => v.id === videoId);
+            if (!video) return;
+            
+            const quality = confirm('اختر جودة التحميل:\n✅ OK = جودة عالية (HQ)\n❌ Cancel = نسخة مضغوطة');
+            
+            const url = quality ? video.hqUrl : video.compressedUrl;
+            const filename = `${video.title}_${quality ? 'HQ' : 'Compressed'}.mp4`;
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // ============ نظام المصادقة ============
+        function checkAuth() {
+            if (currentUser) return true;
+            
+            const savedAuth = localStorage.getItem('videoSiteAuth');
+            if (savedAuth) {
+                currentUser = JSON.parse(savedAuth);
+                updateAuthUI();
+                return true;
+            }
+            
+            const email = prompt('📧 الرجاء إدخال البريد الإلكتروني المصرح له:');
+            if (email && appData.authorizedUsers && appData.authorizedUsers.includes(email)) {
+                currentUser = { email, loggedIn: true };
+                localStorage.setItem('videoSiteAuth', JSON.stringify(currentUser));
+                updateAuthUI();
+                return true;
+            } else if (email) {
+                alert('❌ غير مصرح لك بالوصول. يرجى التواصل مع الإدارة.');
+                return false;
+            }
+            return false;
+        }
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const userInfo = document.getElementById('userInfo');
+            const userEmailSpan = document.getElementById('userEmail');
+            const adminToggle = document.getElementById('adminToggleBtn');
+            
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                userInfo.classList.remove('hidden');
+                userEmailSpan.innerText = currentUser.email;
+                if (adminToggle) adminToggle.classList.remove('hidden');
+            } else {
+                loginBtn.classList.remove('hidden');
+                userInfo.classList.add('hidden');
+                if (adminToggle) adminToggle.classList.add('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('videoSiteAuth');
+            updateAuthUI();
+            location.reload();
+        }
+
+        // ============ لوحة التحكم ============
+        function renderVideoList() {
+            const container = document.getElementById('videoListContainer');
+            if (!appData.videos || appData.videos.length === 0) {
+                container.innerHTML = '<div style="padding:1rem;text-align:center;">لا توجد فيديوهات</div>';
+                return;
+            }
+            
+            container.innerHTML = appData.videos.map((video, index) => `
+                <div class="video-item">
+                    <span class="title">${escapeHtml(video.title)}</span>
+                    <div class="actions">
+                        <button class="btn-edit" onclick="editVideo('${video.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-delete" onclick="deleteVideo('${video.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editVideo(id) {
+            const video = appData.videos.find(v => v.id === id);
+            if (video) {
+                document.getElementById('videoId').value = video.id;
+                document.getElementById('videoTitle').value = video.title;
+                document.getElementById('videoThumbnail').value = video.thumbnail;
+                document.getElementById('videoHq').value = video.hqUrl;
+                document.getElementById('videoCompressed').value = video.compressedUrl;
+                document.getElementById('formTitle').innerHTML = '✏️ تعديل الفيديو';
+            }
+        }
+
+        function deleteVideo(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
+                appData.videos = appData.videos.filter(v => v.id !== id);
+                saveDataToLocal();
+                renderVideoList();
+                renderVideoGrid();
+                resetForm();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('videoForm').reset();
+            document.getElementById('videoId').value = '';
+            document.getElementById('formTitle').innerHTML = '➕ إضافة فيديو جديد';
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('📥 تم تصدير البيانات - يمكنك حفظ هذا الملف كنسخة احتياطية');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        appData = { ...appData, ...imported };
+                        saveDataToLocal();
+                        applySiteConfig();
+                        renderVideoGrid();
+                        renderVideoList();
+                        alert('✅ تم استيراد البيانات بنجاح');
+                    } catch(e) {
+                        alert('خطأ في قراءة الملف');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // ============ إدارة اللوحة ============
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) {
+                renderVideoList();
+            }
+        }
+
+        // ============ بيانات تجريبية ============
+        function initSampleData() {
+            if (appData.videos.length === 0) {
+                appData.videos = [
+                    {
+                        id: "1",
+                        title: "فيديو تعريفي - جودة عالية",
+                        thumbnail: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+                        hqUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                        compressedUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                    },
+                    {
+                        id: "2",
+                        title: "فيديو تجريبي - عينة",
+                        thumbnail: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
+                        hqUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+                        compressedUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+                    }
+                ];
+                saveDataToLocal();
+            }
+        }
+
+        // ============ الأحداث والتهيئة ============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromLocal();
+            initSampleData();
+            
+            // مشغل الفيديو
+            document.querySelector('.close-modal')?.addEventListener('click', () => {
+                document.getElementById('videoModal').classList.add('hidden');
+                const video = document.getElementById('videoPlayer');
+                video.pause();
+                video.src = '';
+            });
+            
+            document.getElementById('loginBtn')?.addEventListener('click', () => checkAuth());
+            document.getElementById('logoutBtn')?.addEventListener('click', () => logout());
+            
+            document.querySelectorAll('.quality-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    changeQuality(btn.dataset.quality);
+                });
+            });
+            
+            document.getElementById('videoModal')?.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('videoModal')) {
+                    document.getElementById('videoModal').classList.add('hidden');
+                }
+            });
+            
+            // لوحة التحكم
+            document.getElementById('adminToggleBtn')?.addEventListener('click', toggleAdminPanel);
+            document.getElementById('closeAdminBtn')?.addEventListener('click', toggleAdminPanel);
+            
+            // نموذج إضافة فيديو
+            document.getElementById('videoForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const id = document.getElementById('videoId').value || Date.now().toString();
+                const title = document.getElementById('videoTitle').value;
+                const thumbnail = document.getElementById('videoThumbnail').value;
+                const hqUrl = document.getElementById('videoHq').value;
+                const compressedUrl = document.getElementById('videoCompressed').value;
+                
+                const existingIndex = appData.videos.findIndex(v => v.id === id);
+                const newVideo = { id, title, thumbnail, hqUrl, compressedUrl };
+                
+                if (existingIndex >= 0) {
+                    appData.videos[existingIndex] = newVideo;
+                } else {
+                    appData.videos.push(newVideo);
+                }
+                
+                saveDataToLocal();
+                renderVideoList();
+                renderVideoGrid();
+                resetForm();
+                alert('✅ تم حفظ الفيديو بنجاح');
+            });
+        });
+    </script>
+</body>
+</html>
